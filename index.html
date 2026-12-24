@@ -50,13 +50,29 @@ function langSeg(){return `<div class="seg">${[['mr','मराठी'],['en','E
 function setLang(v){lang=v;localStorage.setItem('mpsc_lang',v);render()}
 function nav(){$('#nav').innerHTML=[['home','🏠 '+t('home')],['filters','✏️ '+t('practice')],['book','🔖 '+t('book')]].map(([v,n])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${n}</button>`).join('')}
 function go(v){view=v;render();window.scrollTo(0,0)}
+let profile=JSON.parse(localStorage.getItem('mpsc_profile')||'null');
+function onboard(){
+ const exams=['Rajyaseva (Gazetted Civil)','Group B','Group C','Agriculture','Technical','Forest (Agriculture/Forest Mains)'];
+ return `<h1>${lang==='en'?'Welcome! 👋':'स्वागत आहे! 👋'}</h1><div class="sub">${lang==='en'?'Tell us a little about you to start.':'सुरुवातीसाठी तुमची माहिती द्या.'}</div>${langSeg()}<div class="card">
+ <label>${lang==='en'?'Your name':'तुमचे नाव'}</label><input type="search" id="pf_name" placeholder="${lang==='en'?'Full name':'पूर्ण नाव'}">
+ <label>${lang==='en'?'Preferred exam':'पसंतीची परीक्षा'}</label><select id="pf_exam">${exams.map(e=>`<option>${e}</option>`).join('')}</select>
+ <label>${lang==='en'?'Mobile number':'मोबाईल नंबर'}</label><input type="search" id="pf_mob" inputmode="numeric" maxlength="10" placeholder="10-digit mobile">
+ <div style="height:14px"></div><button onclick="saveProfile()">${lang==='en'?'Start ▶':'सुरू करा ▶'}</button>
+ <p class="mut">${lang==='en'?'Saved only on this phone.':'फक्त या फोनवर सेव्ह होते.'}</p></div>`;
+}
+function saveProfile(){
+ const name=document.getElementById('pf_name').value.trim(),exam=document.getElementById('pf_exam').value,mob=document.getElementById('pf_mob').value.trim();
+ if(!name)return alert(lang==='en'?'Please enter your name':'कृपया नाव टाका');
+ if(!/^[6-9]\d{9}$/.test(mob))return alert(lang==='en'?'Enter a valid 10-digit mobile number':'योग्य १० अंकी मोबाईल नंबर टाका');
+ profile={name,exam,mobile:mob};localStorage.setItem('mpsc_profile',JSON.stringify(profile));view='home';render();window.scrollTo(0,0);
+}
 function uniq(key){return [...new Set(Q.map(q=>q[key]))]}
 function home(){
  const att=Object.values(store.attempts),scored=att.filter(a=>a.ok!==null);
  const acc=scored.length?Math.round(100*scored.filter(a=>a.ok).length/scored.length):0;
  const papers=new Set(Q.map(q=>q.exam+q.year+q.stage+q.paper)).size;
  const subs={};Q.forEach(q=>{subs[q.subj]=subs[q.subj]||{mr:q.subjMr,n:0};subs[q.subj].n++});
- return `<h1>MPSC PYQ Practice</h1><div class="sub">${lang==='en'?'Previous-year questions • Marathi + English • subject & topic wise':'मागील वर्षांचे प्रश्न • मराठी + इंग्रजी • विषय व घटकनिहाय'}</div>
+ return `<h1>MPSC PYQ Practice</h1>${profile?`<div class="sub">${lang==='en'?'Hello':'नमस्कार'}, <b>${esc(profile.name)}</b> • ${esc(profile.exam)}</div>`:''}<div class="sub">${lang==='en'?'Previous-year questions • Marathi + English • subject & topic wise':'मागील वर्षांचे प्रश्न • मराठी + इंग्रजी • विषय व घटकनिहाय'}</div>
  ${window._updated?`<div class="toast">✅ ${t('updated')} (${Q.length.toLocaleString('en-IN')})</div>`:''}
  ${langSeg()}
  <div class="stats"><div class="stat"><b>${Q.length.toLocaleString('en-IN')}</b><span>${t('questions')}</span></div>
@@ -136,7 +152,7 @@ function bookView(){const list=Q.filter(q=>store.bookmarks.includes(q.id));
  return `${backBtn('home')}<h1>🔖 ${t('book')} (${list.length})</h1>${langSeg()}
  ${list.length?`<div class="card"><button onclick="F={subject:'',topic:'',exam:'',year:'',search:'',mode:'practice',onlyBook:true,count:20};begin()">${t('start')}</button></div>
  ${list.slice(0,100).map(q=>`<div class="card"><span class="chip src">${esc(q.tag)}</span><div class="qtext">${esc(both(q.qMr,q.qEn).slice(0,220))}…</div></div>`).join('')}`:`<div class="card">${t('noq')}</div>`}`}
-function render(){nav();$('#app').innerHTML=view==='home'?home():view==='filters'?filters():view==='book'?bookView():sessionView()}
+function render(){nav();$('#app').innerHTML=!profile?onboard():view==='home'?home():view==='filters'?filters():view==='book'?bookView():sessionView()}
 fetch('version.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(async d=>{
  VER=d.version;const parts=await Promise.all(Array.from({length:d.parts},(_,i)=>fetch('questions-'+(i+1)+'.json?v='+VER).then(r=>r.json())));Q=parts.flat();
  const old=localStorage.getItem('mpsc_version');
