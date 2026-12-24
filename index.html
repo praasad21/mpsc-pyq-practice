@@ -170,11 +170,12 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('mpsc-cache
 async function cacheGet(){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get('data');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function cacheSet(v){try{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').put(v,'data')}catch(e){}}
 async function fetchAll(d){const parts=await Promise.all(Array.from({length:d.parts},(_,i)=>fetch('questions-'+(i+1)+'.json?v='+d.version).then(r=>r.json())));return parts.flat()}
+setTimeout(()=>{if(!Q.length){const el=document.querySelector('.loading div:last-child');if(el)el.textContent='थोडा वेळ लागत आहे… Slow connection, please wait or tap Retry below';const l=document.querySelector('.loading');if(l&&!document.getElementById('retryBtn')){const b=document.createElement('button');b.id='retryBtn';b.style.width='auto';b.textContent='↻ Retry';b.onclick=()=>location.reload();l.appendChild(b)}}},12000);
 (async()=>{
- const cached=await cacheGet();
+ const cached=await Promise.race([cacheGet(),new Promise(r=>setTimeout(()=>r(null),1500))]);
  if(cached&&cached.questions&&cached.questions.length){Q=cached.questions;VER=cached.version;render()}
  try{
-  const d=await fetch('version.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json());
+  const d=await Promise.race([fetch('version.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),20000))]);
   if(!cached||cached.version!==d.version){
    Q=await fetchAll(d);VER=d.version;
    const old=localStorage.getItem('mpsc_version');if(old&&old!==VER)window._updated=true;
