@@ -64,8 +64,8 @@ function onboard(){
  <p class="mut">${lang==='en'?'Your details are saved for app records.':'तुमची माहिती अॅप नोंदीसाठी सेव्ह होते.'}</p></div>`;
 }
 function saveProfile(){
- const name=document.getElementById('pf_name').value.trim(),exam=document.getElementById('pf_exam').value,mob=document.getElementById('pf_mob').value.trim();
- if(!name)return alert(lang==='en'?'Please enter your name':'कृपया नाव टाका');
+ const first=document.getElementById('pf_first').value.trim(),last=document.getElementById('pf_last').value.trim(),name=(first+' '+last).trim(),exam=document.getElementById('pf_exam').value,mob=document.getElementById('pf_mob').value.trim();
+ if(!first||!last)return alert(lang==='en'?'Please enter first name and last name':'कृपया पहिले नाव आणि आडनाव टाका');
  if(!/^[6-9]\d{9}$/.test(mob))return alert(lang==='en'?'Enter a valid 10-digit mobile number':'योग्य १० अंकी मोबाईल नंबर टाका');
  profile={name,exam,mobile:mob};localStorage.setItem('mpsc_profile',JSON.stringify(profile));
  try{const fd=new FormData();fd.append('entry.520795369',name);fd.append('entry.1139357676',exam);fd.append('entry.154139318',mob);fd.append('entry.767111489','web/apkp-'+VER);fetch('https://docs.google.com/forms/d/e/1FAIpQLSdsiYKiNhY2IzWKw6U0oAFSisyahdh1nEg8jf_oAoTsKFSXXA/formResponse',{method:'POST',mode:'no-cors',body:fd})}catch(e){}view='home';render();window.scrollTo(0,0);
