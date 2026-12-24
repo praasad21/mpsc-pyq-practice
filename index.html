@@ -57,9 +57,9 @@ let profile=JSON.parse(localStorage.getItem('mpsc_profile')||'null');
 function onboard(){
  const exams=['Rajyaseva (Gazetted Civil)','Group B','Group C','Agriculture','Technical','Forest (Agriculture/Forest Mains)'];
  return `<h1>${lang==='en'?'Welcome! 👋':'स्वागत आहे! 👋'}</h1><div class="sub">${lang==='en'?'Tell us a little about you to start.':'सुरुवातीसाठी तुमची माहिती द्या.'}</div>${langSeg()}<div class="card">
- <label>${lang==='en'?'Your name':'तुमचे नाव'}</label><input type="search" id="pf_name" placeholder="${lang==='en'?'Full name':'पूर्ण नाव'}">
+ <label>${lang==='en'?'Your name':'तुमचे नाव'}</label><input type="search" id="pf_name" >
  <label>${lang==='en'?'Preferred exam':'पसंतीची परीक्षा'}</label><select id="pf_exam">${exams.map(e=>`<option>${e}</option>`).join('')}</select>
- <label>${lang==='en'?'Mobile number':'मोबाईल नंबर'}</label><input type="search" id="pf_mob" inputmode="numeric" maxlength="10" placeholder="10-digit mobile">
+ <label>${lang==='en'?'Mobile number':'मोबाईल नंबर'}</label><input type="search" id="pf_mob" inputmode="numeric" maxlength="10">
  <div style="height:14px"></div><button onclick="saveProfile()">${lang==='en'?'Start ▶':'सुरू करा ▶'}</button>
  <p class="mut">${lang==='en'?'Saved only on this phone.':'फक्त या फोनवर सेव्ह होते.'}</p></div>`;
 }
