@@ -82,7 +82,7 @@ function home(){
  <div class="stat"><b>${papers}</b><span>${t('papers')}</span></div>
  <div class="stat"><b>${att.length}</b><span>${t('attempted')}</span></div>
  <div class="stat"><b>${acc}%</b><span>${t('accuracy')}</span></div></div>
- <div class="card"><button onclick="go('filters')">${t('start')}</button></div>
+ <div class="card"><button onclick="go('filters')">${t('start')}</button><div style="height:10px"></div><button class="ghost" onclick="go('mocks')">📝 ${lang==='en'?'Full Mock Test (year-wise papers)':'पूर्ण मॉक टेस्ट (वर्षनिहाय प्रश्नपत्रिका)'}</button></div>
  <div class="subj">${Object.entries(subs).sort((a,b)=>b[1].n-a[1].n).map(([en,s])=>`<button onclick="presetSubject('${esc(en)}')">${esc(lang==='en'?en:s.mr)}<small>${s.n} ${t('questions')}</small></button>`).join('')}</div>
  <div class="card" style="text-align:center"><b>Made by Prasad Shahaji Garad</b><br><a href="https://www.instagram.com/praasad.21/" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:none">Instagram @praasad.21</a></div>
  <p class="mut">v ${esc(VER)} • ${lang==='en'?'Updates sync automatically when you open the app. Progress saves on this phone.':'अॅप उघडताच अपडेट आपोआप येतात. प्रगती या फोनवर सेव्ह होते.'}</p>`;
@@ -155,7 +155,16 @@ function bookView(){const list=Q.filter(q=>store.bookmarks.includes(q.id));
  return `${backBtn('home')}<h1>🔖 ${t('book')} (${list.length})</h1>${langSeg()}
  ${list.length?`<div class="card"><button onclick="F={subject:'',topic:'',exam:'',year:'',search:'',mode:'practice',onlyBook:true,count:20};begin()">${t('start')}</button></div>
  ${list.slice(0,100).map(q=>`<div class="card"><span class="chip src">${esc(q.tag)}</span><div class="qtext">${esc(both(q.qMr,q.qEn).slice(0,220))}…</div></div>`).join('')}`:`<div class="card">${t('noq')}</div>`}`}
-function render(){nav();$('#app').innerHTML=!profile?onboard():view==='home'?home():view==='filters'?filters():view==='book'?bookView():sessionView()}
+function mocksView(){
+ const papers={};Q.forEach(q=>{const k=q.exam+'|'+q.year+'|'+q.stage+'|'+q.paper;(papers[k]=papers[k]||[]).push(q)});
+ const years=[...new Set(Object.values(papers).map(p=>p[0].year))].sort((a,b)=>b-a);
+ return `${backBtn('home')}<h1>📝 ${lang==='en'?'Full Mock Test':'पूर्ण मॉक टेस्ट'}</h1>${langSeg()}`+years.map(y=>{
+  const ps=Object.entries(papers).filter(([k,p])=>p[0].year===y);
+  return `<details ${y===years[0]?'open':''}><summary style="font-size:18px;padding:8px 0">${y} (${ps.length} ${t('papers')})</summary>`+
+   ps.map(([k,p])=>{const q=p[0];return `<div class="card"><b>${esc(lang==='en'?q.exam:(q.examMr||q.exam))}</b><br><span class="mut">${esc(q.stage)} • ${esc(q.paper)} • ${p.length} ${t('questions')}</span><div style="height:8px"></div><button onclick="startPaper('${esc(k)}')">${lang==='en'?'Start mock ▶':'मॉक सुरू करा ▶'}</button></div>`}).join('')+'</details>'}).join('');
+}
+function startPaper(k){const list=Q.filter(q=>(q.exam+'|'+q.year+'|'+q.stage+'|'+q.paper)===k).sort((a,b)=>a.qno-b.qno);F.mode='mock';session={list,i:0,answers:{},revealed:{},done:false};view='session';render();window.scrollTo(0,0)}
+function render(){nav();$('#app').innerHTML=!profile?onboard():view==='home'?home():view==='filters'?filters():view==='book'?bookView():view==='mocks'?mocksView():sessionView()}
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('mpsc-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function cacheGet(){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get('data');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function cacheSet(v){try{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').put(v,'data')}catch(e){}}
