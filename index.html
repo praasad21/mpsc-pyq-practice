@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MPSC PYQ Practice</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#17203a;--mut:#5b657d;--acc:#6c3df5;--acc2:#efe9ff;--ok:#14804a;--okbg:#e2f5ea;--bad:#c0392b;--badbg:#fdecea;--line:#e3e6f0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Devanagari',sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:24px;margin:8px 0 2px}.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:100px;background:var(--acc2);border-radius:12px;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--mut)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:13px 16px;background:var(--acc);color:#fff;font-weight:600;width:100%}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.seg{display:flex;background:#e9ebf4;border-radius:12px;padding:4px;gap:4px;margin:12px 0}
+.seg button{background:transparent;color:var(--mut);padding:9px 4px;font-size:14px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+label{font-size:13px;color:var(--mut);display:block;margin:12px 0 5px}
+select,input[type=search]{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.chip{display:inline-block;background:var(--acc2);color:#4525a8;border-radius:999px;padding:4px 10px;font-size:12px;margin:0 6px 6px 0}
+.chip.src{background:#e8f0fe;color:#1a47a0}.chip.cancel{background:var(--badbg);color:var(--bad)}
+.qtext{font-size:17px;line-height:1.65;white-space:pre-wrap;margin:10px 0}
+details{margin:8px 0}summary{color:var(--acc);font-weight:600;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--line);margin:9px 0;padding:13px;font-weight:500;line-height:1.5}
+.opt.sel{border-color:var(--acc);background:var(--acc2)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.row{display:flex;gap:10px}.row button{flex:1}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5}
+.nav button{background:none;color:var(--mut);border-radius:0;padding:12px 2px;font-size:13px}
+.nav button.on{color:var(--acc)}
+.mut{color:var(--mut);font-size:13px}.hide{display:none}
+.subj{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subj button{background:#fff;color:var(--ink);border:1px solid var(--line);text-align:left;padding:14px}
+.subj small{color:var(--mut);display:block;margin-top:3px}
+.toast{background:#17203a;color:#fff;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px}
+</style></head><body><div class="wrap" id="app">लोड होत आहे… Loading…</div>
+<nav class="nav" id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let Q=[],VER='',lang=localStorage.getItem('mpsc_lang')||'mr',view='home';
+let store=JSON.parse(localStorage.getItem('mpsc_progress')||'{"attempts":{},"bookmarks":[]}');
+const save=()=>localStorage.setItem('mpsc_progress',JSON.stringify(store));
+const L={mr:{home:'मुख्यपृष्ठ',practice:'सराव',book:'बुकमार्क',start:'▶ सराव सुरू करा',filters:'आधी फिल्टर निवडा',subject:'विषय',topic:'घटक',exam:'परीक्षा',year:'वर्ष',search:'शोधा',all:'सर्व',mode:'प्रकार',prac:'सराव (लगेच उत्तर)',mock:'मॉक टेस्ट (शेवटी निकाल)',matched:'प्रश्न जुळले',next:'पुढील →',prev:'← मागील',submit:'सादर करा',score:'गुण',correct:'बरोबर!',wrong:'चूक',cancelled:'रद्द — MPSC ने रद्द केला, गुण नाहीत',figure:'आकृती मूळ प्रश्नपत्रिकेत पहा',graded:'श्रेणीबद्ध गुण',best:'सर्वोत्तम उत्तर',questions:'प्रश्न',papers:'प्रश्नपत्रिका',attempted:'सोडवलेले',accuracy:'अचूकता',updated:'नवीन प्रश्न अपडेट झाले!',noq:'या फिल्टरसाठी प्रश्न नाहीत',review:'उत्तरे पहा'},
+en:{home:'Home',practice:'Practice',book:'Bookmarks',start:'▶ Start practice',filters:'Choose filters first',subject:'Subject',topic:'Topic',exam:'Exam',year:'Year',search:'Search',all:'All',mode:'Mode',prac:'Practice (instant answer)',mock:'Mock test (result at end)',matched:'questions matched',next:'Next →',prev:'← Previous',submit:'Submit',score:'Score',correct:'Correct!',wrong:'Wrong',cancelled:'Cancelled by MPSC — unscored',figure:'See figure in the original paper',graded:'Graded marks',best:'Best answer',questions:'Questions',papers:'Papers',attempted:'Attempted',accuracy:'Accuracy',updated:'New questions updated!',noq:'No questions for these filters',review:'Review answers'}};
+const t=k=>(L[lang]||L.en)[k]||L.en[k];
+const both=(mr,en)=>lang==='mr'?mr:lang==='en'?en:(mr===en?mr:mr+'\n'+en);
+function langSeg(){return `<div class="seg">${[['mr','मराठी'],['en','English'],['both','दोन्ही / Both']].map(([v,n])=>`<button class="${lang===v?'on':''}" onclick="setLang('${v}')">${n}</button>`).join('')}</div>`}
+function setLang(v){lang=v;localStorage.setItem('mpsc_lang',v);render()}
+function nav(){$('#nav').innerHTML=[['home','🏠 '+t('home')],['filters','✏️ '+t('practice')],['book','🔖 '+t('book')]].map(([v,n])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${n}</button>`).join('')}
+function go(v){view=v;render();window.scrollTo(0,0)}
+function uniq(key){return [...new Set(Q.map(q=>q[key]))]}
+function home(){
+ const att=Object.values(store.attempts),scored=att.filter(a=>a.ok!==null);
+ const acc=scored.length?Math.round(100*scored.filter(a=>a.ok).length/scored.length):0;
+ const papers=new Set(Q.map(q=>q.exam+q.year+q.stage+q.paper)).size;
+ const subs={};Q.forEach(q=>{subs[q.subj]=subs[q.subj]||{mr:q.subjMr,n:0};subs[q.subj].n++});
+ return `<h1>MPSC PYQ Practice</h1><div class="sub">${lang==='en'?'Previous-year questions • Marathi + English • subject & topic wise':'मागील वर्षांचे प्रश्न • मराठी + इंग्रजी • विषय व घटकनिहाय'}</div>
+ ${window._updated?`<div class="toast">✅ ${t('updated')} (${Q.length.toLocaleString('en-IN')})</div>`:''}
+ ${langSeg()}
+ <div class="stats"><div class="stat"><b>${Q.length.toLocaleString('en-IN')}</b><span>${t('questions')}</span></div>
+ <div class="stat"><b>${papers}</b><span>${t('papers')}</span></div>
+ <div class="stat"><b>${att.length}</b><span>${t('attempted')}</span></div>
+ <div class="stat"><b>${acc}%</b><span>${t('accuracy')}</span></div></div>
+ <div class="card"><button onclick="go('filters')">${t('start')}</button></div>
+ <div class="subj">${Object.entries(subs).sort((a,b)=>b[1].n-a[1].n).map(([en,s])=>`<button onclick="presetSubject('${esc(en)}')">${esc(lang==='en'?en:s.mr)}<small>${s.n} ${t('questions')}</small></button>`).join('')}</div>
+ <div class="card" style="text-align:center"><b>Made by Prasad Shahaji Garad</b><br><a href="https://www.instagram.com/praasad.21/" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:none">Instagram @praasad.21</a></div>
+ <p class="mut">v ${esc(VER)} • ${lang==='en'?'Updates sync automatically when you open the app. Progress saves on this phone.':'अॅप उघडताच अपडेट आपोआप येतात. प्रगती या फोनवर सेव्ह होते.'}</p>`;
+}
+let F={subject:'',topic:'',exam:'',year:'',search:'',mode:'practice',onlyBook:false};
+function presetSubject(s){F={...F,subject:s,topic:'',onlyBook:false};go('filters')}
+function opts(list,val,label){return `<option value="">${t('all')}</option>`+list.map(v=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(label?label(v):v)}</option>`).join('')}
+function filtered(){
+ const s=F.search.trim().toLowerCase();
+ return Q.filter(q=>(!F.subject||q.subj===F.subject)&&(!F.topic||q.topic===F.topic)&&(!F.exam||q.exam===F.exam)&&(!F.year||q.year==F.year)&&(!F.onlyBook||store.bookmarks.includes(q.id))&&(!s||(q.qEn+q.qMr+q.tag+q.topic+q.topicMr).toLowerCase().includes(s)));
+}
+function filters(){
+ const topics=F.subject?uniq('topic').filter(tp=>Q.some(q=>q.subj===F.subject&&q.topic===tp)):uniq('topic');
+ const n=filtered().length;
+ return `<h1>${t('filters')}</h1>${langSeg()}<div class="card">
+ <label>${t('subject')}</label><select onchange="F.subject=this.value;F.topic='';render()">${opts(uniq('subj').sort(),F.subject,v=>{const q=Q.find(x=>x.subj===v);return lang==='en'?v:q.subjMr})}</select>
+ <label>${t('topic')}</label><select onchange="F.topic=this.value;render()">${opts(topics.sort(),F.topic,v=>{const q=Q.find(x=>x.topic===v);return lang==='en'?v:q.topicMr})}</select>
+ <label>${t('exam')}</label><select onchange="F.exam=this.value;render()">${opts(uniq('exam').sort(),F.exam,v=>{const q=Q.find(x=>x.exam===v);return lang==='en'?v:(q.examMr||v)})}</select>
+ <label>${t('year')}</label><select onchange="F.year=this.value;render()">${opts(uniq('year').sort((a,b)=>b-a),F.year)}</select>
+ <label>${t('search')}</label><input type="search" value="${esc(F.search)}" oninput="F.search=this.value;document.getElementById('cnt').textContent=filtered().length" placeholder="…">
+ <label>${t('mode')}</label><select onchange="F.mode=this.value"><option value="practice" ${F.mode==='practice'?'selected':''}>${t('prac')}</option><option value="mock" ${F.mode==='mock'?'selected':''}>${t('mock')}</option></select>
+ <p class="mut"><b id="cnt">${n}</b> ${t('matched')}</p>
+ <button onclick="begin()" ${n?'':'disabled style=opacity:.4'}>${t('start')}</button></div>`;
+}
+let session=null;
+function begin(){const list=filtered();if(!list.length)return alert(t('noq'));session={list,i:0,answers:{},revealed:{},done:false};view='session';render();window.scrollTo(0,0)}
+function qText(q){
+ const full=both(q.qMr,q.qEn);
+ if(full.length>900){const cut=full.lastIndexOf('\n',full.length-400);
+  return `<details><summary>${lang==='en'?'Passage / full question':'उतारा / पूर्ण प्रश्न'}</summary><div class="qtext">${esc(full)}</div></details>`}
+ return `<div class="qtext">${esc(full)}</div>`;
+}
+function sessionView(){
+ const q=session.list[session.i],sel=session.answers[q.id],rev=session.revealed[q.id]||session.done;
+ const bm=store.bookmarks.includes(q.id);
+ let msg='';
+ if(rev&&sel){
+  if(q.cancelled)msg=`<div class="toast">${t('cancelled')}</div>`;
+  else if(q.graded)msg=`<div class="toast">${t('graded')}: ${q.graded[sel-1]} / 2.5 • ${t('best')}: (${q.correct})</div>`;
+  else msg=`<div class="toast">${sel===q.correct?'✅ '+t('correct'):'❌ '+t('wrong')+' • '+t('best')+': ('+q.correct+')'}</div>`;
+ }
+ return `<div class="mut">${session.i+1} / ${session.list.length} ${F.mode==='mock'&&!session.done?'• Mock':''}</div>
+ <div class="card"><span class="chip src">${esc(q.tag)}</span><span class="chip">${esc(both(q.subjMr,q.subj))} › ${esc(both(q.topicMr,q.topic))}</span>
+ ${q.cancelled?`<span class="chip cancel">रद्द / Cancelled</span>`:''}
+ <button class="ghost" style="width:auto;float:right;padding:6px 10px" onclick="toggleBook('${q.id}')">${bm?'🔖':'☆'}</button>
+ ${qText(q)}${q.figure?`<p class="mut">🖼 ${t('figure')}</p>`:''}
+ ${q.opts.map((o,i)=>{const n=i+1;let cls='opt';if(sel===n)cls+=' sel';if(rev&&!q.cancelled&&n===q.correct)cls+=' ok';if(rev&&sel===n&&n!==q.correct&&!q.graded)cls+=' bad';
+   return `<button class="${cls}" onclick="pick(${n})">(${n}) ${esc(both(o[1],o[0]))}${rev&&q.graded?` <span class="mut">[${q.graded[i]}]</span>`:''}</button>`}).join('')}
+ ${msg}</div>
+ <div class="row"><button class="ghost" onclick="move(-1)" ${session.i?'':'disabled style=opacity:.4'}>${t('prev')}</button>
+ ${session.i<session.list.length-1?`<button onclick="move(1)">${t('next')}</button>`:F.mode==='mock'&&!session.done?`<button onclick="submitMock()">${t('submit')}</button>`:`<button onclick="go('filters')">${t('filters')}</button>`}</div>
+ ${F.mode==='mock'&&!session.done&&session.i<session.list.length-1?`<div style="height:10px"></div><button class="ghost" onclick="submitMock()">${t('submit')} (${Object.keys(session.answers).length}/${session.list.length})</button>`:''}
+ ${session.done?`<div class="card"><h2>${t('score')}: ${session.score}</h2><p class="mut">${t('review')}: ${t('prev')} / ${t('next')}</p></div>`:''}`;
+}
+function pick(n){const q=session.list[session.i];if(session.done)return;session.answers[q.id]=n;
+ if(F.mode==='practice'){session.revealed[q.id]=true;
+  store.attempts[q.id]={pick:n,ok:q.cancelled?null:(q.graded?q.graded[n-1]===2.5:n===q.correct),ts:Date.now()};save();}
+ render()}
+function move(d){session.i=Math.min(session.list.length-1,Math.max(0,session.i+d));render();window.scrollTo(0,0)}
+function submitMock(){let pts=0,max=0,correct=0;
+ session.list.forEach(q=>{const sel=session.answers[q.id];if(q.cancelled)return;
+  if(q.graded){max+=2.5;if(sel)pts+=q.graded[sel-1];}
+  else{max+=1;if(sel===q.correct){pts+=1;correct++}}
+  if(sel)store.attempts[q.id]={pick:sel,ok:q.graded?q.graded[sel-1]===2.5:sel===q.correct,ts:Date.now()};});
+ save();session.done=true;session.score=`${pts} / ${max} (${correct} ✓)`;session.i=0;render();window.scrollTo(0,0)}
+function toggleBook(id){const i=store.bookmarks.indexOf(id);i>=0?store.bookmarks.splice(i,1):store.bookmarks.push(id);save();render()}
+function bookView(){const list=Q.filter(q=>store.bookmarks.includes(q.id));
+ return `<h1>🔖 ${t('book')} (${list.length})</h1>${langSeg()}
+ ${list.length?`<div class="card"><button onclick="F={subject:'',topic:'',exam:'',year:'',search:'',mode:'practice',onlyBook:true};begin()">${t('start')}</button></div>
+ ${list.slice(0,100).map(q=>`<div class="card"><span class="chip src">${esc(q.tag)}</span><div class="qtext">${esc(both(q.qMr,q.qEn).slice(0,220))}…</div></div>`).join('')}`:`<div class="card">${t('noq')}</div>`}`}
+function render(){nav();$('#app').innerHTML=view==='home'?home():view==='filters'?filters():view==='book'?bookView():sessionView()}
+fetch('version.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(async d=>{
+ VER=d.version;const parts=await Promise.all(Array.from({length:d.parts},(_,i)=>fetch('questions-'+(i+1)+'.json?v='+VER).then(r=>r.json())));Q=parts.flat();
+ const old=localStorage.getItem('mpsc_version');
+ if(old&&old!==VER)window._updated=true;
+ localStorage.setItem('mpsc_version',VER);render();
+}).catch(e=>{$('#app').innerHTML='<div class="card">⚠️ Internet आवश्यक आहे / Internet needed for first load.<br><br><button onclick="location.reload()">↻ Retry</button></div>'});
+</script></body></html>
