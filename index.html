@@ -61,13 +61,14 @@ function onboard(){
  <label>${lang==='en'?'Preferred exam':'पसंतीची परीक्षा'}</label><select id="pf_exam">${exams.map(e=>`<option>${e}</option>`).join('')}</select>
  <label>${lang==='en'?'Mobile number':'मोबाईल नंबर'}</label><input type="search" id="pf_mob" inputmode="numeric" maxlength="10">
  <div style="height:14px"></div><button onclick="saveProfile()">${lang==='en'?'Start ▶':'सुरू करा ▶'}</button>
- <p class="mut">${lang==='en'?'Saved only on this phone.':'फक्त या फोनवर सेव्ह होते.'}</p></div>`;
+ <p class="mut">${lang==='en'?'Your details are saved for app records.':'तुमची माहिती अॅप नोंदीसाठी सेव्ह होते.'}</p></div>`;
 }
 function saveProfile(){
  const name=document.getElementById('pf_name').value.trim(),exam=document.getElementById('pf_exam').value,mob=document.getElementById('pf_mob').value.trim();
  if(!name)return alert(lang==='en'?'Please enter your name':'कृपया नाव टाका');
  if(!/^[6-9]\d{9}$/.test(mob))return alert(lang==='en'?'Enter a valid 10-digit mobile number':'योग्य १० अंकी मोबाईल नंबर टाका');
- profile={name,exam,mobile:mob};localStorage.setItem('mpsc_profile',JSON.stringify(profile));view='home';render();window.scrollTo(0,0);
+ profile={name,exam,mobile:mob};localStorage.setItem('mpsc_profile',JSON.stringify(profile));
+ try{const fd=new FormData();fd.append('entry.520795369',name);fd.append('entry.1139357676',exam);fd.append('entry.154139318',mob);fd.append('entry.767111489','web/apkp-'+VER);fetch('https://docs.google.com/forms/d/e/1FAIpQLSdsiYKiNhY2IzWKw6U0oAFSisyahdh1nEg8jf_oAoTsKFSXXA/formResponse',{method:'POST',mode:'no-cors',body:fd})}catch(e){}view='home';render();window.scrollTo(0,0);
 }
 function uniq(key){return [...new Set(Q.map(q=>q[key]))]}
 function home(){
