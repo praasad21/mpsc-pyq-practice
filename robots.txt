@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://praasad21.github.io/mpsc-pyq-practice/sitemap.xml
