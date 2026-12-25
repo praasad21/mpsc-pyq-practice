@@ -234,7 +234,8 @@ function _adOverlay(onClose) {
 function showMpscAd(trigger, done) {
   const proceed = typeof done === 'function' ? done : () => {};
   if (!MONETAG_SCRIPT_URL || !profileReadyForAds()) { proceed(); return; }
-  if ((trigger === 'home' || trigger === 'mock') && _adShownThisSession.has(trigger)) { proceed(); return; }
+  if (trigger === 'mock' && _adShownThisSession.has(trigger)) { proceed(); return; }
+  if (trigger === 'home') { window._homeAdCount=(window._homeAdCount||0)+1; if (window._homeAdCount>7) { proceed(); return; } }
   _adShownThisSession.add(trigger);
   const { slot, finish, close } = _adOverlay(proceed);
   const timer = setTimeout(finish, AD_TIMEOUT_MS);
