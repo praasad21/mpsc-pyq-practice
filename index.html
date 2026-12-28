@@ -195,7 +195,7 @@ setTimeout(()=>{if(!Q.length){const el=document.querySelector('.loading div:last
 })();
 
 /* MPSC PYQ ads — Prasad pick 1 3 4 10:
-   (1) home bottom, (3) between questions after every 10th answered,
+   (1) home bottom, (3) between questions after every 5th answered (Prasad 28 Dec 2026),
    (4) before Full Mock starts, (10) full-screen with close button.
    Monetag verified site mpsc-pyq-practice.pages.dev, Vignette zone 12566143
    (never the PDF-tools zone). */
@@ -263,10 +263,11 @@ function profileReadyForAds() {
 function maybeHomeAd() { showMpscAd('home'); }
 
 /* Trigger 3: between questions — call AFTER an answer is recorded/revealed
-   with the running answered count; fires only at 10, 20, 30… answered,
-   never before answering and never during result review. */
+   with the running answered count; fires only at 5, 10, 15… answered,
+   never before answering and never during mock/result review
+   (only called from practice pick()). */
 function maybeBetweenQuestionsAd(answeredCount, done) {
-  if (answeredCount > 0 && answeredCount % 10 === 0) showMpscAd('between-' + answeredCount, done);
+  if (answeredCount > 0 && answeredCount % 5 === 0) showMpscAd('between-' + answeredCount, done);
   else if (typeof done === 'function') done();
 }
 
