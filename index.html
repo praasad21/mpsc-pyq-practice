@@ -140,7 +140,7 @@ function sessionView(){
  <div class="card"><span class="chip src">${esc(q.tag)}</span><span class="chip">${esc(both(q.subjMr,q.subj))} › ${esc(both(q.topicMr,q.topic))}</span>
  ${q.cancelled?`<span class="chip cancel">रद्द / Cancelled</span>`:''}
  <button class="ghost" style="width:auto;float:right;padding:6px 10px" onclick="toggleBook('${q.id}')">${bm?'🔖':'☆'}</button>
- ${qText(q)}${q.figure?`<p class="mut">🖼 ${t('figure')}</p>`:''}
+ ${qText(q)}${q.fig?`<img data-figid="${q.id}" alt="Original diagram" loading="lazy" style="max-width:100%;height:auto;background:#fff;border:1px solid #ddd;border-radius:8px;margin:8px 0">`:q.figure?`<p class="mut">🖼 ${t('figure')}</p>`:''}
  ${q.opts.map((o,i)=>{const n=i+1;let cls='opt';if(sel===n)cls+=' sel';if(rev&&!q.cancelled&&n===q.correct)cls+=' ok';if(rev&&sel===n&&n!==q.correct&&!q.graded)cls+=' bad';
    return `<button class="${cls}" onclick="pick(${n})">(${n}) ${esc(both(o[1],o[0]))}${rev&&q.graded?` <span class="mut">[${q.graded[i]}]</span>`:''}</button>`}).join('')}
  ${msg}</div>
@@ -175,7 +175,8 @@ function mocksView(){
 }
 function startPaper(k){maybeBeforeMockAd(()=>startPaperReal(k))}
 function startPaperReal(k){const list=Q.filter(q=>(q.exam+'|'+q.year+'|'+q.stage+'|'+q.paper)===k).sort((a,b)=>a.qno-b.qno);F.mode='mock';session={list,i:0,answers:{},revealed:{},done:false};view='session';render();window.scrollTo(0,0)}
-function render(){nav();$('#app').innerHTML=!profile?onboard():view==='home'?home():view==='filters'?filters():view==='book'?bookView():view==='mocks'?mocksView():sessionView()}
+function render(){nav();$('#app').innerHTML=!profile?onboard():view==='home'?home():view==='filters'?filters():view==='book'?bookView():view==='mocks'?mocksView():sessionView();hydrateFigs()}
+let _figP=null;function hydrateFigs(){const imgs=document.querySelectorAll('img[data-figid]');if(!imgs.length)return;if(!_figP)_figP=fetch('figures-data.json?v='+VER).then(r=>r.json()).catch(()=>({}));_figP.then(d=>imgs.forEach(im=>{if(d[im.dataset.figid])im.src=d[im.dataset.figid]}))}
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('mpsc-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function cacheGet(){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get('data');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function cacheSet(v){try{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').put(v,'data')}catch(e){}}
