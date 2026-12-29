@@ -276,4 +276,14 @@ function maybeBetweenQuestionsAd(answeredCount, done) {
    inside the callback; capped 1/session, 3s fail-safe if no fill. */
 function maybeBeforeMockAd(startMock) { showMpscAd('mock', startMock); }
 
+/* Floating ad every 6 minutes while app open (Prasad 29 Dec 2026).
+   Only with saved profile; deferred during active mock. */
+let _floatN=0;
+function maybeFloatingAd(){
+  if(!profileReadyForAds())return;
+  if(typeof F!=='undefined'&&F.mode==='mock'&&typeof session!=='undefined'&&session&&!session.done){setTimeout(maybeFloatingAd,30000);return;}
+  showMpscAd('floating-'+(++_floatN));
+}
+setInterval(maybeFloatingAd,6*60*1000);
+
 </script></body></html>
